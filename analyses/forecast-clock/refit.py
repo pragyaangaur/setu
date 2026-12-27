@@ -1,6 +1,7 @@
 """Run the three original fits per input, or extra corrected fits with --extra-seeds."""
 
 import argparse
+from pathlib import Path
 import torch, numpy as np, pandas as pd
 from torch import nn
 
@@ -10,10 +11,21 @@ parser.add_argument(
     action="store_true",
     help="Train only corrected inputs, using seeds 4 through 10.",
 )
-extra = parser.parse_args().extra_seeds
-torch.set_num_threads(4)
+parser.add_argument(
+    "--omit-training", metavar="STORM", help="Omit one training storm by ISO date and save separate 19-channel fits."
+)
+args = parser.parse_args()
+extra = args.extra_seeds
+omit = args.omit_training
+if omit and extra:
+    parser.error("Use --omit-training with the original seeds only.")
+torch.set_num_threads(1 if omit else 4)
 d = pd.read_pickle("features.pkl")
 dev = sorted(d.loc[~d.test, "tag"].str[:10].unique())
+if omit:
+    if omit not in dev[:-6]:
+        parser.error("Expected a training storm from " + ", ".join(dev[:-6]))
+    Path("omissions").mkdir(exist_ok=True)
 val = d.tag.str[:10].isin(dev[-6:])
 mask = (
     d.archive
@@ -22,10 +34,14 @@ mask = (
 )
 d = d[mask].copy()
 tr = (~val[mask] & ~d.test).values
+if omit:
+    tr = tr & (d.tag.str[:10].to_numpy() != omit)
 y = torch.tensor(
     np.stack([(d.target >= t).values for t in [0.1, 0.3]], 1), dtype=torch.float
 )
 for name in ["new"] if extra else ["oldx", "new", "indicator"]:
+    if omit and name == "indicator":
+        continue
     z = pd.read_pickle("features.pkl")
     pref = "new" if name == "indicator" else name
     x = z[
@@ -73,6 +89,10 @@ for name in ["new"] if extra else ["oldx", "new", "indicator"]:
         model.eval()
         with torch.no_grad():
             p = torch.cat([model(b)[:, :, -1] for b in x.split(256)]).numpy()
-        np.save(f"{name}{seed}.npy", p)
+        prefix = f"omissions/{omit}-" if omit else ""
+        np.save(f"{prefix}{name}{seed}.npy", p)
         print(seed, flush=True)
-np.save("keep.npy", keep)
+if omit:
+    np.testing.assert_array_equal(np.load("keep.npy"), keep)
+else:
+    np.save("keep.npy", keep)
