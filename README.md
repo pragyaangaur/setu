@@ -4,6 +4,8 @@ SETU is a forecasting and decision support system for geomagnetically induced cu
 
 This repository is a working artefact, so every layer described below is implemented and runs. Nothing here is a mock.
 
+**Retrospective analysis** · [Add offline forecast clock replay and first-crossing diagnostics](analyses/forecast-clock/README.md)
+
 ## Recognition
 
 SETU was runner up at the East and North East regional final of the IET India Scholarship Award, run by the Institution of Engineering and Technology. The final was held at the University of Calcutta on 12 September 2026.
