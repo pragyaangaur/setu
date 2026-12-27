@@ -1,6 +1,16 @@
+"""Run the three original fits per input, or extra corrected fits with --extra-seeds."""
+
+import argparse
 import torch, numpy as np, pandas as pd
 from torch import nn
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--extra-seeds",
+    action="store_true",
+    help="Train only corrected inputs, using seeds 4 through 10.",
+)
+extra = parser.parse_args().extra_seeds
 torch.set_num_threads(4)
 d = pd.read_pickle("features.pkl")
 dev = sorted(d.loc[~d.test, "tag"].str[:10].unique())
@@ -15,7 +25,7 @@ tr = (~val[mask] & ~d.test).values
 y = torch.tensor(
     np.stack([(d.target >= t).values for t in [0.1, 0.3]], 1), dtype=torch.float
 )
-for name in ["oldx", "new", "indicator"]:
+for name in ["new"] if extra else ["oldx", "new", "indicator"]:
     z = pd.read_pickle("features.pkl")
     pref = "new" if name == "indicator" else name
     x = z[
@@ -38,7 +48,7 @@ for name in ["oldx", "new", "indicator"]:
     assert torch.isfinite(x).all()
     labels = y[keep]
     print(name, len(x), fit.sum(), flush=True)
-    for seed in [1, 2, 3]:
+    for seed in range(4, 11) if extra else [1, 2, 3]:
         torch.manual_seed(seed)
         layers = []
         for j in range(5):
