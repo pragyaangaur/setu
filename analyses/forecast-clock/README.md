@@ -61,3 +61,7 @@ For each input clock, average three logits and apply a strict cutoff above the 9
 | Corrected inputs, training | 21/22 | 19/22 | 0/22 | 460–607 | 202–449 |
 
 At 0.1 nT/s, coverage means at least one alarm 42–60 minutes before the first crossing. Earlier means over 60 and up to 420 minutes before it. Counts of hits and false alarms are ranges across omissions on 5,204 shared rows. The retrospective fits overlap and omitting data also changes minibatch order. They add no new storms. Archived inputs remain unsuitable for prospective use.
+
+## Check the paired issue panel
+
+Run `python3 paired_panel.py` here. Generate events10.csv, events30.csv and perturb_all.csv first using the replay commands above. Both thresholds must have exactly one row for each of the same 5,608 storm, station and time keys. The output pairs target crossing with alarm status, in that order. At cutoffs 0.20 and 0.02 the hit, false alarm, miss and correct negative counts are (532, 333, 204, 4539) and (70, 352, 64, 5122). Station rows sharing a storm and issue time need not be independent.
