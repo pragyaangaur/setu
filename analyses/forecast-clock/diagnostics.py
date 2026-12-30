@@ -35,7 +35,13 @@ for t, l in [(0.1, "10"), (0.3, "30")]:
             "net",
             counts(g.target >= t, g["new" + l] >= cut),
         )
-    for frac in [0.2, 0.5, 0.8]:
-        keep = u.new_avg19 <= frac
-        print("gate", frac, keep.sum(), sum(y & keep), counts(y, keep & c))
+    # Each of the last 12 bins averages five binary minute flags.
+    # Compare integer counts so a value at the cutoff stays eligible.
+    minutes = 60 * u.new_avg19
+    missing = np.rint(minutes)
+    np.testing.assert_allclose(minutes, missing, rtol=0, atol=1e-10)
+    missing = missing.astype(int)
+    for limit in (12, 30, 48):
+        keep = missing <= limit
+        print("gate", limit / 60, keep.sum(), sum(y & keep), counts(y, keep & c))
 print("invariance finite", pd.read_csv("invariance.csv").dropna().shape)

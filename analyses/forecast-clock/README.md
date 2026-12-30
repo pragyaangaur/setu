@@ -4,7 +4,7 @@ Run sh replay.sh from this directory with the existing SETU Python environment, 
 
 The original evaluation used centered ground windows and wind processing that could depend on later records. The audit reconstructs decision times, checks completed bins and forward fill, uses backward ground differences and a trailing peak, and perturbs future observations. The live forecast pipeline and ledger are unchanged.
 
-On the 5,608 shared station-times, the corrected 60-minute network recorded 532 hits and 333 false alarms at 0.1 nT/s. Of the hits, 479 followed an exceedance in the last hour. Neither first crossing with usable history received an alarm 42–60 minutes ahead. The third storm lacked input coverage. A wind row stamped at crossing could have arrived before the last eligible issue in May under zero latency. This was not true in October. The row is a timing diagnostic and cannot identify the physical driver.
+On the 5,608 shared station-times, the corrected 60-minute network recorded 532 hits and 333 false alarms at 0.1 nT/s. For 479 hits, the ground threshold was reached at least once from minute t − 59 through issue minute t. Of the remaining 53 hits, 51 came after the first crossing. The other two came a minute before the October crossing at both stations. Neither first crossing with usable history received an alarm 42–60 minutes ahead. The third storm lacked input coverage. A wind row stamped at crossing could have arrived before the last eligible issue in May under zero latency. This was not true in October. The row is a timing diagnostic and cannot identify the physical driver.
 
 Run sh replay.sh --refit with PyTorch to add the optional CPU sensitivity fits. Separate classifiers use 22 training storms and six for cutoff selection. On the narrower panel the corrected ensemble covered three of four eligible May issues. Individual fits covered zero, one and three at their respective cutoffs. None caught October. All comparisons are retrospective and reconstructed availability cannot establish actual telemetry latency or operational performance.
 
@@ -65,3 +65,7 @@ At 0.1 nT/s, coverage means at least one alarm 42–60 minutes before the first 
 ## Check the paired issue panel
 
 Run `python3 paired_panel.py` here. Generate events10.csv, events30.csv and perturb_all.csv first using the replay commands above. Both thresholds must have exactly one row for each of the same 5,608 storm, station and time keys. The output pairs target crossing with alarm status, in that order. At cutoffs 0.20 and 0.02 the hit, false alarm, miss and correct negative counts are (532, 333, 204, 4539) and (70, 352, 64, 5122). Station rows sharing a storm and issue time need not be independent.
+
+## Missing wind observations
+
+Run `python3 diagnostics.py` after replay. Each of the last 12 five-minute bins records the fraction of minutes missing at least one required raw wind field. Recover the integer minute count before applying the cutoff. At most 30 missing minutes includes all 62 cases on the boundary. This keeps 5,083 of 5,608 station-times. Counting abstentions as no alarm gives 451 hits and 326 false alarms at 0.1 nT/s, and 59 hits and 289 false alarms at 0.3 nT/s.
